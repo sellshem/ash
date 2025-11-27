@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vet Clinic — Клиент</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    color: #333;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: left;
+    color: #2c3e50;
+    font-size: 2.5em;
+    margin-bottom: 40px;
+  }
+
+  h2 {
+    margin-bottom: 15px;
+    color: #2980b9;
+    font-size: 1.5em;
+  }
+
+  h3 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: #34495e;
+  }
+
+  /* Секции */
+  .section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    background: #fff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  .section .image {
+    width: 250px;
+    height: 200px;
+    border-radius: 15px;
+    margin-right: 20px;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .section .content {
+    flex: 1;
+  }
+
+  /* Кнопки и формы */
+  input, select, button {
+    display: block;
+    margin: 8px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+    outline: none;
+  }
+
+  select, input { width: 100%; max-width: 250px; }
+
+  button {
+    background-color: #27ae60;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover { background-color: #2ecc71; }
+
+  /* Вывод информации */
+  #output, #vetOutput, #treatmentOutput {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.05);
+    min-height: 50px;
+  }
+
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🐾 Vet Clinic — Клиент</h1>
+
+  <div class="section dogs">
+    <div class="image" style="background-image: url('https://th.bing.com/th/id/OIP.MX863MU5oG5CYyRpueG-hwHaHY?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3');"></div>
+    <div class="content">
+      <h2>Список собак</h2>
+      <button onclick="showAllDogs()">Показать всех</button>
+      <div id="output">Список пуст</div>
+
+      <h3>Добавить собаку</h3>
+      <input type="number" id="dogId" placeholder="ID">
+      <input type="text" id="dogName" placeholder="Имя">
+      <input type="number" id="dogAge" placeholder="Возраст">
+      <button onclick="addDog()">Добавить</button>
+    </div>
+  </div>
+
+  <div class="section vets">
+    <div class="image" style="background-image: url('https://fb.ru/misc/i/gallery/2/3529256.jpg');"></div>
+    <div class="content">
+      <h2>Список врачей</h2>
+      <button onclick="showAllVets()">Показать всех</button>
+      <div id="vetOutput">Список врачей пуст</div>
+
+      <h3>Добавить врача</h3>
+      <input type="number" id="vetId" placeholder="ID">
+      <input type="text" id="vetName" placeholder="Имя">
+      <input type="text" id="vetSpec" placeholder="Специализация">
+      <button onclick="addVet()">Добавить врача</button>
+    </div>
+  </div>
+
+  <div class="section treatment">
+    <div class="image" style="background-image: url('https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=800&q=80');"></div>
+    <div class="content">
+      <h2>Выбор питомца для лечения</h2>
+      <select id="dogSelect"><option value="">-- выберите собаку --</option></select>
+      <select id="vetSelect"><option value="">-- выберите врача --</option></select>
+      <button onclick="treatPet()">Вылечить</button>
+      <div id="treatmentOutput"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const dogs = {};
+const vets = {};
+
+// Собаки
+function showAllDogs() {
+  const output = document.getElementById('output');
+  const dogSelect = document.getElementById('dogSelect');
+  dogSelect.innerHTML = '<option value="">-- выберите собаку --</option>';
+
+  if(Object.keys(dogs).length === 0) {
+    output.textContent = 'Список пуст';
+    return;
+  }
+
+  let html = '<ul>';
+  for(const id in dogs) {
+    const dog = dogs[id];
+    html += `<li><strong>ID:</strong> ${id}, <strong>Имя:</strong> ${dog.name}, <strong>Возраст:</strong> ${dog.age}</li>`;
+    dogSelect.innerHTML += `<option value="${id}">${dog.name} (ID: ${id})</option>`;
+  }
+  html += '</ul>';
+  output.innerHTML = html;
+}
+
+function addDog() {
+  const id = document.getElementById('dogId').value;
+  const name = document.getElementById('dogName').value;
+  const age = document.getElementById('dogAge').value;
+
+  if(!id || !name || !age) { alert('Заполните все поля!'); return; }
+
+  dogs[id] = { name, age: Number(age) };
+  showAllDogs();
+}
+
+// Врачи
+function showAllVets() {
+  const output = document.getElementById('vetOutput');
+  const vetSelect = document.getElementById('vetSelect');
+  vetSelect.innerHTML = '<option value="">-- выберите врача --</option>';
+
+  if(Object.keys(vets).length === 0) {
+    output.textContent = 'Список врачей пуст';
+    return;
+  }
+
+  let html = '<ul>';
+  for(const id in vets) {
+    const vet = vets[id];
+    html += `<li><strong>ID:</strong> ${id}, <strong>Имя:</strong> ${vet.name}, <strong>Специализация:</strong> ${vet.spec}</li>`;
+    vetSelect.innerHTML += `<option value="${id}">${vet.name} (${vet.spec})</option>`;
+  }
+  html += '</ul>';
+  output.innerHTML = html;
+}
+
+function addVet() {
+  const id = document.getElementById('vetId').value;
+  const name = document.getElementById('vetName').value;
+  const spec = document.getElementById('vetSpec').value;
+
+  if(!id || !name || !spec) { alert('Заполните все поля!'); return; }
+
+  vets[id] = { name, spec };
+  showAllVets();
+}
+
+// Лечение
+function treatPet() {
+  const dogId = document.getElementById('dogSelect').value;
+  const vetId = document.getElementById('vetSelect').value;
+  const output = document.getElementById('treatmentOutput');
+
+  if(!dogId || !vetId) { alert('Выберите собаку и врача'); return; }
+
+  const dog = dogs[dogId];
+  const vet = vets[vetId];
+  output.textContent = `Собака ${dog.name} вылечена врачом ${vet.name} (${vet.spec})! 🩺`;
+}
+</script>
+
+</body>
+</html>
